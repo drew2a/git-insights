@@ -18,6 +18,7 @@ code changes, and more with easy-to-use tools designed to help you gain insights
 - [plot_open_issues.py](#plot_open_issuespy)
     - [Configurable Parameters](#configurable-parameters-2)
     - [Examples](#examples-2)
+- [Architecture trend with ascore](#architecture-trend-with-ascore)
 
 ## Prerequisites
 
@@ -165,3 +166,34 @@ This command will fetch issues and releases from the specified repository, save 
 plot of open bugs over time with colored release periods and timestamps.
 
 ![open_issues_plot](https://github.com/user-attachments/assets/a2af5be3-35c1-4572-88ec-cca4f016b9ea)
+
+## Architecture trend with ascore
+
+[ascore](https://github.com/drew2a/ascore) reads the imports of a code base and gives its architecture one number. Its
+`history.py` script measures the last commit of every month and draws how that number moved over the history of a
+repository.
+
+You need [uv](https://docs.astral.sh/uv/) and `git`. There is nothing else to install: `uv` downloads the script, ascore
+and matplotlib. This command draws the chart for https://github.com/Tribler/tribler
+
+```bash
+uv run https://raw.githubusercontent.com/drew2a/ascore/main/tools/history/history.py https://github.com/Tribler/tribler --out out
+```
+
+It clones the repository into a temporary directory and writes `out/tribler.svg` and `out/tribler.csv`. For Tribler, with
+244 monthly points, it takes about three minutes. To use a clone you already have, give its path instead of the URL.
+
+![Architecture trend of Tribler/tribler](images/tribler_ascore.svg)
+
+The chart shows the change in points since the first measured commit. Higher is better. The numbers mark the three biggest
+steps and name the commit that caused most of each one. The lower panel shows which part of the score moved. Compare a
+repository only with its own past, not with another repository.
+
+Useful options:
+
+- `--step`: Which commits to measure: `week`, `month` or `tag`. Default is `month`.
+- `--since`, `--until`: Measure only the commits between these dates, for example `--since 2020-01-01`.
+- `--annotate`: How many of the biggest steps to label. Default is `3`.
+- `--png`: Also write a PNG file. This is a flag, so it has no default value.
+
+The [script's documentation](https://github.com/drew2a/ascore/blob/main/tools/history/README.md) lists all the options.
