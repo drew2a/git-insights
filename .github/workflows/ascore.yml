@@ -1,0 +1,21 @@
+# Fails a pull request that lowers the architecture score or adds an import
+# cycle. See https://github.com/drew2a/ascore.
+name: ascore
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      # ascore compares the checked-out merge commit with its first parent,
+      # so it needs both: depth 2.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - uses: drew2a/ascore@a521bf5e68863c1fcb0061282067d2fe3207527e # v0.7.0
